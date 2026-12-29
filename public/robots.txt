@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ykdsir.github.io/statement-local/sitemap.xml
