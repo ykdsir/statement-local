@@ -1,0 +1,84 @@
+name: Bank layout issue
+description: Report a statement layout mismatch or parsing problem without sharing sensitive data
+title: "[Layout] "
+labels: ["layout", "bank"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Statement Local. Please share **structural** details only.
+
+        **Never attach or paste real bank statements, account numbers, or transaction descriptions.**
+        Use the in-app **Copy anonymized diagnostic** button and paste that snippet below.
+
+  - type: input
+    id: bank-name
+    attributes:
+      label: Bank Name
+      description: The bank or credit union that issued the statement (for example, Chase, Bank of America).
+      placeholder: Chase
+    validations:
+      required: true
+
+  - type: dropdown
+    id: statement-type
+    attributes:
+      label: Statement Type
+      description: What kind of statement were you converting?
+      options:
+        - Personal Checking
+        - Business Checking
+        - Credit Card
+        - Savings
+        - Other / Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      description: Country of the issuing bank (for example, US, CA, UK).
+      placeholder: US
+    validations:
+      required: true
+
+  - type: dropdown
+    id: what-went-wrong
+    attributes:
+      label: What went wrong
+      description: Pick the closest match. Add detail in the diagnostic or comments if needed.
+      options:
+        - Columns shifted
+        - Missing dates
+        - Balance mismatch
+        - Missing transactions
+        - Scanned / image-only PDF
+        - Opening or closing balance not detected
+        - Other parsing error
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostic-snippet
+    attributes:
+      label: Anonymized diagnostic snippet
+      description: >
+        Paste the anonymized diagnostic copied from Statement Local.
+        Never attach or paste real bank statements, account numbers, or transaction descriptions.
+      placeholder: |
+        Statement Local diagnostic
+        appVersion: …
+        …
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra-notes
+    attributes:
+      label: Extra notes (optional)
+      description: >
+        Non-sensitive layout notes only — for example, “amount and balance columns swapped”
+        or “dates appear as DD/MM/YYYY”. Do not paste account numbers, merchant names, or dollar amounts.
+    validations:
+      required: false

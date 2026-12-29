@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { appPath } from '../config/site'
+import { FEATURE_REQUEST_URL, LAYOUT_ISSUE_URL } from '../lib/diagnostic'
 import { SupportedDirectory } from './SupportedDirectory'
 
 export function Layout() {
@@ -21,6 +22,15 @@ export function Layout() {
       <footer className="site-footer">
         <SupportedDirectory compact />
         <p>Statement Local converts bank statement PDFs in your browser. Files never leave this device.</p>
+        <p className="footer-feedback">
+          <a href={LAYOUT_ISSUE_URL} target="_blank" rel="noopener noreferrer">
+            Report a layout issue
+          </a>
+          <span aria-hidden="true"> · </span>
+          <a href={FEATURE_REQUEST_URL} target="_blank" rel="noopener noreferrer">
+            Request a bank / feature
+          </a>
+        </p>
       </footer>
     </div>
   )

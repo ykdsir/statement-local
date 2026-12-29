@@ -1,5 +1,12 @@
 import { parseMoney, roundCents } from './money'
-import type { ParseResult, PdfTextItem, StatementPeriod, Transaction } from './types'
+import type {
+  DateFormatPattern,
+  DetectedColumnKey,
+  ParseResult,
+  PdfTextItem,
+  StatementPeriod,
+  Transaction,
+} from './types'
 
 interface Row {
   page: number
@@ -29,6 +36,22 @@ const SECTION_PATTERN =
 
 const DATE_PATTERN = /^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$/
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
+export function classifyDateFormat(raw: string): DateFormatPattern | null {
+  const text = raw.trim()
+  if (ISO_DATE_PATTERN.test(text)) return 'YYYY-MM-DD'
+  const match = DATE_PATTERN.exec(text)
+  if (!match) return null
+  if (!match[3]) return 'MM/DD'
+  return match[3].length <= 2 ? 'MM/DD/YY' : 'MM/DD/YYYY'
+}
+
+function mergeDateFormat(current: DateFormatPattern, next: DateFormatPattern | null): DateFormatPattern {
+  if (!next) return current
+  if (current === 'unknown') return next
+  if (current !== next) return 'mixed'
+  return current
+}
 
 function usableItems(items: PdfTextItem[]): PdfTextItem[] {
   return items.filter((item) => item.str.trim().length > 0)
@@ -227,6 +250,8 @@ export function parseStatementFromItems(
         'This PDF has little or no extractable text. Scanned or image-only statements need OCR, which is not supported in this version.',
       ],
       layout: 'unknown',
+      detectedColumns: [],
+      dateFormatPattern: 'unknown',
     }
   }
 
@@ -243,6 +268,8 @@ export function parseStatementFromItems(
   const rows = groupRows(items)
   const transactions: Transaction[] = []
   let columns: Column[] | null = null
+  let detectedColumns: DetectedColumnKey[] = []
+  let dateFormatPattern: DateFormatPattern = 'unknown'
   let section: string | null = null
   let sawSection = false
   let sawDebitCredit = false
@@ -251,6 +278,7 @@ export function parseStatementFromItems(
     const header = detectColumns(row)
     if (header) {
       columns = header
+      detectedColumns = header.map((column) => column.key)
       if (header.some((column) => column.key === 'debit' || column.key === 'credit')) {
         sawDebitCredit = true
       }
@@ -266,6 +294,7 @@ export function parseStatementFromItems(
     if (!columns) continue
 
     const fields = assignColumns(row, columns)
+    const rawDate = fields.date ?? row.items[0]?.str ?? ''
     const date = fields.date ? parseDate(fields.date, period) : parseDate(row.items[0]?.str ?? '', period)
     const amount = signedAmount(fields, section)
     const description = (fields.description ?? '').trim()
@@ -277,6 +306,8 @@ export function parseStatementFromItems(
     }
 
     if (!date || amount === null) continue
+
+    dateFormatPattern = mergeDateFormat(dateFormatPattern, classifyDateFormat(rawDate))
 
     const debitValue = fields.debit ? parseMoney(fields.debit) : amount < 0 ? Math.abs(amount) : null
     const creditValue = fields.credit ? parseMoney(fields.credit) : amount > 0 ? amount : null
@@ -313,5 +344,7 @@ export function parseStatementFromItems(
     transactions,
     warnings,
     layout,
+    detectedColumns,
+    dateFormatPattern,
   }
 }
