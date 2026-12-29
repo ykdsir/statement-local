@@ -7,7 +7,7 @@ import { absoluteAssetUrl, absolutePageUrl, readSiteEnv } from './site-env.mjs'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
-const { siteUrl } = readSiteEnv()
+const { siteUrl, gscVerification, bingVerification } = readSiteEnv()
 
 function escapeHtml(value) {
   return value
@@ -61,6 +61,21 @@ function render(page) {
     /<meta property="og:image" content="[^"]*"\s*\/>/,
     `<meta property="og:image" content="${imageUrl}" />`,
   )
+
+  if (gscVerification) {
+    html = upsertTag(
+      html,
+      /<meta\s+name="google-site-verification"\s+content="[^"]*"\s*\/>/,
+      `<meta name="google-site-verification" content="${escapeHtml(gscVerification)}" />`,
+    )
+  }
+  if (bingVerification) {
+    html = upsertTag(
+      html,
+      /<meta\s+name="msvalidate\.01"\s+content="[^"]*"\s*\/>/,
+      `<meta name="msvalidate.01" content="${escapeHtml(bingVerification)}" />`,
+    )
+  }
 
   const jsonLd = `<script type="application/ld+json">${faqJsonLd(page.faq)}</script>`
   html = html.replace('</head>', `    ${jsonLd}\n  </head>`)

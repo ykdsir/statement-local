@@ -83,7 +83,6 @@ export function Converter() {
       await navigator.clipboard.writeText(diagnosticText)
       setDiagnosticCopied(true)
       window.setTimeout(() => setDiagnosticCopied(false), 2000)
-      trackEvent('copy_diagnostic', { flagged: flaggedCount })
     } catch {
       setDiagnosticPreviewOpen(true)
     }
@@ -114,6 +113,7 @@ export function Converter() {
       }
       setStatements(loaded)
       setTransactions(cloneTransactions(loaded))
+      trackEvent('pdf_parsed')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The PDF could not be read in this browser.')
     } finally {
@@ -130,6 +130,7 @@ export function Converter() {
       const result = await parseStatementPdf(bytes, { sourceFile: sample.fileName })
       setStatements([{ fileName: sample.fileName, result }])
       setTransactions(result.transactions.map((tx) => ({ ...tx })))
+      trackEvent('pdf_parsed')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The sample statement could not be generated.')
     } finally {
@@ -156,7 +157,7 @@ export function Converter() {
 
   function exportCsv() {
     downloadText(transactionsToCsv(transactions), 'bank-statement.csv', 'text/csv;charset=utf-8')
-    trackEvent('export_csv', { rows: transactions.length })
+    trackEvent('csv_export')
   }
 
   function exportQuickBooksCsv() {
@@ -165,7 +166,7 @@ export function Converter() {
       'bank-statement-quickbooks.csv',
       'text/csv;charset=utf-8',
     )
-    trackEvent('export_quickbooks_csv', { rows: transactions.length })
+    trackEvent('csv_export')
   }
 
   async function exportXlsx() {
@@ -176,7 +177,6 @@ export function Converter() {
     }
     const blob = await transactionsToXlsxBlob(transactions)
     downloadBlob(blob, 'bank-statement.xlsx')
-    trackEvent('export_xlsx', { rows: transactions.length })
   }
 
   const scanned = statements.some((statement) => statement.result.kind === 'scanned')

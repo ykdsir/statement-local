@@ -60,12 +60,22 @@ The prerender step writes `dist/index.html` and `dist/<route>/index.html`, so Cl
 Pro is a one-time $9 license for batch merge and `.xlsx` export.
 
 1. After the merchant account is approved, create a Paddle or Creem checkout link for the $9 product.
-2. Set `VITE_PRO_CHECKOUT_URL` to that `https://` URL in the host’s build environment.
+2. Set the GitHub repository variable `VITE_PRO_CHECKOUT_URL` to that `https://` URL (or set it in another host’s build environment), then re-run the Pages workflow.
 3. Rebuild. The Pro modal primary button then opens the checkout URL directly.
-4. Leave `VITE_PRO_CHECKOUT_URL` unset until checkout is ready. The modal stays honest: “One-time $9 launch offer — checkout link pending setup”, with the local preview key `STMT-LOCAL-PRO-PREVIEW`.
+4. Leave `VITE_PRO_CHECKOUT_URL` unset until checkout is ready. The modal stays honest: “One-time $9 launch offer — checkout link pending setup”, shows the local preview key `STMT-LOCAL-PRO-PREVIEW`, and offers **Request $9 Pro Early Access**, which opens the `pro-waitlist.yml` GitHub issue template.
 
 Do not add card inputs to this app. Payment stays on the provider’s checkout page.
 
-## Optional analytics
+## Optional GitHub repository variables
 
-Set `VITE_ANALYTICS_SCRIPT` to an `https://` script URL, such as the Cloudflare Web Analytics beacon URL, then rebuild. When the variable is unset, no analytics script is loaded. Export actions dispatch a `statement-local:analytics` browser event that a loaded analytics script can observe. Do not send statement contents or account numbers.
+These are wired in `.github/workflows/deploy-pages.yml` from `${{ vars.* }}`. Set any of them under **Settings → Secrets and variables → Actions → Variables**, then re-run **Deploy GitHub Pages**. No code edits are required.
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_PRO_CHECKOUT_URL` | HTTPS checkout URL for the $9 Pro license. When unset, the modal uses the early-access issue CTA instead of a fake payment form. |
+| `VITE_GOATCOUNTER_CODE` | GoatCounter site code (cookieless). Loads `gc.zgo.at/count.js` and enables anonymous `trackEvent` structural events only (`pdf_parsed`, `csv_export`, `pro_modal_open`, `pro_interest_click`). Never send filenames, statement contents, or PII. |
+| `VITE_CF_BEACON_TOKEN` | Optional Cloudflare Web Analytics beacon token (alternative or complementary to GoatCounter). |
+| `VITE_GSC_VERIFICATION` | Google Search Console verification token. Injected as `<meta name="google-site-verification" content="…" />` into `index.html` and prerendered pages when set. |
+| `VITE_BING_VERIFICATION` | Bing Webmaster verification token. Injected as `<meta name="msvalidate.01" content="…" />` into `index.html` and prerendered pages when set. |
+
+When all analytics variables are unset, `trackEvent` is a no-op and no analytics scripts are loaded.
