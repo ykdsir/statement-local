@@ -1,0 +1,61 @@
+name: Feature request
+description: Request support for a new bank, export format, or product feature
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a bank, export format, or feature for Statement Local.
+
+        Please keep submissions free of personal financial data.
+        **Never attach or paste real bank statements, account numbers, or transaction descriptions.**
+
+  - type: dropdown
+    id: request-type
+    attributes:
+      label: Request type
+      options:
+        - New bank support
+        - New export format
+        - Converter / parsing improvement
+        - Privacy or UX improvement
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: bank-or-format
+    attributes:
+      label: Bank name or format name
+      description: For bank requests, name the bank. For formats, name the target (for example, OFX, QIF, Google Sheets).
+      placeholder: Capital One / OFX
+    validations:
+      required: false
+
+  - type: input
+    id: country
+    attributes:
+      label: Country (if bank-related)
+      placeholder: US
+    validations:
+      required: false
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: A short description of the workflow you want Statement Local to support.
+      placeholder: I need to export statements for import into …
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details (optional)
+      description: >
+        Layout hints, sample column order (generic labels only), or export field needs.
+        Do not paste real statement text, account numbers, merchant names, or amounts.
+    validations:
+      required: false

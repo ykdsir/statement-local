@@ -1,6 +1,12 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { trackEvent } from '../config/analytics'
 import { transactionsToCsv } from '../lib/csv'
+import {
+  APP_VERSION,
+  generateAnonymizedDiagnostic,
+  LAYOUT_ISSUE_URL,
+} from '../lib/diagnostic'
 import { downloadBlob, downloadText } from '../lib/download'
 import { transactionsToQuickBooksCsv } from '../lib/quickbooksCsv'
 import { parseMoney, roundCents } from '../lib/money'
@@ -33,6 +39,7 @@ function applyAmount(tx: Transaction, amount: number): Transaction {
 
 export function Converter() {
   const inputRef = useRef<HTMLInputElement>(null)
+  const location = useLocation()
   const [dragOver, setDragOver] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -41,6 +48,8 @@ export function Converter() {
   const [pro, setPro] = useState(() => readStoredProUnlock())
   const [proOpen, setProOpen] = useState(false)
   const [proReason, setProReason] = useState('Pro unlocks multi-statement merge and Excel export.')
+  const [diagnosticPreviewOpen, setDiagnosticPreviewOpen] = useState(false)
+  const [diagnosticCopied, setDiagnosticCopied] = useState(false)
 
   const primary = statements[0]?.result ?? null
   const reconciliation = useMemo(
@@ -56,6 +65,29 @@ export function Converter() {
   const mismatchIds = useMemo(() => {
     return new Set(reconciliation.rows.filter((row) => !row.matched).map((row) => row.transactionId))
   }, [reconciliation])
+
+  const flaggedCount = mismatchIds.size
+  const diagnosticText = useMemo(() => {
+    if (!primary) return ''
+    return generateAnonymizedDiagnostic({
+      result: primary,
+      reconciliation,
+      appVersion: APP_VERSION,
+      routePath: location.pathname || '/',
+    })
+  }, [primary, reconciliation, location.pathname])
+
+  async function copyDiagnostic() {
+    if (!diagnosticText) return
+    try {
+      await navigator.clipboard.writeText(diagnosticText)
+      setDiagnosticCopied(true)
+      window.setTimeout(() => setDiagnosticCopied(false), 2000)
+      trackEvent('copy_diagnostic', { flagged: flaggedCount })
+    } catch {
+      setDiagnosticPreviewOpen(true)
+    }
+  }
 
   async function convertFiles(files: File[]) {
     const pdfs = files.filter((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))
@@ -149,6 +181,8 @@ export function Converter() {
 
   const scanned = statements.some((statement) => statement.result.kind === 'scanned')
   const noRows = statements.length > 0 && transactions.length === 0 && !scanned
+  const showFeedback = statements.length > 0
+  const feedbackEmphasized = scanned || noRows || flaggedCount > 0
 
   return (
     <section className="converter" aria-labelledby="converter-heading">
@@ -210,6 +244,17 @@ export function Converter() {
         </p>
       ) : null}
 
+      {showFeedback && (feedbackEmphasized || transactions.length === 0) ? (
+        <FeedbackStrip
+          emphasized
+          diagnosticText={diagnosticText}
+          previewOpen={diagnosticPreviewOpen}
+          copied={diagnosticCopied}
+          onTogglePreview={() => setDiagnosticPreviewOpen((open) => !open)}
+          onCopy={() => void copyDiagnostic()}
+        />
+      ) : null}
+
       {statements.length > 0 && transactions.length > 0 ? (
         <div className="results">
           <div className="summary-row">
@@ -221,6 +266,17 @@ export function Converter() {
               {reconciliation.summary}
             </span>
           </div>
+
+          {!feedbackEmphasized ? (
+            <FeedbackStrip
+              emphasized={false}
+              diagnosticText={diagnosticText}
+              previewOpen={diagnosticPreviewOpen}
+              copied={diagnosticCopied}
+              onTogglePreview={() => setDiagnosticPreviewOpen((open) => !open)}
+              onCopy={() => void copyDiagnostic()}
+            />
+          ) : null}
 
           <dl className="balance-meta">
             <div>
@@ -337,4 +393,48 @@ export function Converter() {
 function formatCheck(value: boolean | null): string {
   if (value === null) return 'Not available'
   return value ? 'Matched' : 'Mismatch'
+}
+
+function FeedbackStrip({
+  emphasized,
+  diagnosticText,
+  previewOpen,
+  copied,
+  onTogglePreview,
+  onCopy,
+}: {
+  emphasized: boolean
+  diagnosticText: string
+  previewOpen: boolean
+  copied: boolean
+  onTogglePreview: () => void
+  onCopy: () => void
+}) {
+  return (
+    <div className={`feedback-strip ${emphasized ? 'emphasized' : ''}`}>
+      <div className="feedback-copy">
+        <p>
+          {emphasized
+            ? 'Layout look off? Copy an anonymized diagnostic (structure only — no amounts, dates, or merchants) and report it on GitHub.'
+            : 'Something odd in the layout? You can share an anonymized diagnostic without uploading your statement.'}
+        </p>
+        <div className="feedback-actions">
+          <button type="button" className="button secondary" onClick={onCopy}>
+            {copied ? 'Copied' : 'Copy anonymized diagnostic'}
+          </button>
+          <button type="button" className="button secondary" onClick={onTogglePreview}>
+            {previewOpen ? 'Hide preview' : 'Preview diagnostic'}
+          </button>
+          <a className="button secondary feedback-link" href={LAYOUT_ISSUE_URL} target="_blank" rel="noopener noreferrer">
+            Report layout issue
+          </a>
+        </div>
+      </div>
+      {previewOpen ? (
+        <pre className="diagnostic-preview" tabIndex={0}>
+          {diagnosticText}
+        </pre>
+      ) : null}
+    </div>
+  )
 }

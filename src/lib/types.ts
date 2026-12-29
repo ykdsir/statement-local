@@ -28,6 +28,12 @@ export interface StatementPeriod {
   year: number | null
 }
 
+/** Normalized column keys detected from statement headers — never raw header text. */
+export type DetectedColumnKey = 'date' | 'description' | 'amount' | 'debit' | 'credit' | 'balance'
+
+/** Structural date shape only — never an actual calendar date value. */
+export type DateFormatPattern = 'MM/DD' | 'MM/DD/YY' | 'MM/DD/YYYY' | 'YYYY-MM-DD' | 'mixed' | 'unknown'
+
 export interface ParseResult {
   kind: StatementKind
   sourceFile: string
@@ -39,6 +45,10 @@ export interface ParseResult {
   transactions: Transaction[]
   warnings: string[]
   layout: 'amount-balance' | 'debit-credit' | 'sectioned' | 'unknown'
+  /** Privacy-safe: normalized column keys only (e.g. date, amount). */
+  detectedColumns: DetectedColumnKey[]
+  /** Privacy-safe: pattern of transaction dates, not the dates themselves. */
+  dateFormatPattern: DateFormatPattern
 }
 
 export interface ReconcileRow {
