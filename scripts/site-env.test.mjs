@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { readSiteEnv, readVerificationEnv } from './site-env.mjs'
+import { DEFAULT_GSC_VERIFICATION, readSiteEnv, readVerificationEnv } from './site-env.mjs'
 
 describe('site verification env', () => {
-  it('returns null verification tokens when unset', () => {
+  it('defaults Google Search Console verification when unset', () => {
     expect(readVerificationEnv({})).toEqual({
-      gscVerification: null,
+      gscVerification: DEFAULT_GSC_VERIFICATION,
+      bingVerification: null,
+    })
+    expect(DEFAULT_GSC_VERIFICATION).toBe('zE2LG1yzop1HW6M3qrm9wFV4Q-SemKO-MINFm3jwe00')
+  })
+
+  it('treats empty VITE_GSC_VERIFICATION as the built-in default', () => {
+    expect(
+      readVerificationEnv({
+        VITE_GSC_VERIFICATION: '   ',
+      }),
+    ).toEqual({
+      gscVerification: DEFAULT_GSC_VERIFICATION,
       bingVerification: null,
     })
   })

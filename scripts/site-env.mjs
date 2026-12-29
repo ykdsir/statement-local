@@ -23,15 +23,19 @@ export function absoluteAssetUrl(siteUrl, assetPath) {
   return `${origin}/${assetPath.replace(/^\//, '')}`
 }
 
-function isSafeVerificationToken(value) {
+/** Public Google Search Console token for ykdsir.github.io/statement-local. Overridable via VITE_GSC_VERIFICATION. */
+export const DEFAULT_GSC_VERIFICATION = 'zE2LG1yzop1HW6M3qrm9wFV4Q-SemKO-MINFm3jwe00'
+
+export function isSafeVerificationToken(value) {
   return typeof value === 'string' && /^[\w-]+$/.test(value.trim())
 }
 
 export function readVerificationEnv(env = process.env) {
-  const gsc = env.VITE_GSC_VERIFICATION?.trim()
+  const gscRaw = env.VITE_GSC_VERIFICATION?.trim()
+  const gsc = gscRaw || DEFAULT_GSC_VERIFICATION
   const bing = env.VITE_BING_VERIFICATION?.trim()
   return {
-    gscVerification: gsc && isSafeVerificationToken(gsc) ? gsc : null,
+    gscVerification: isSafeVerificationToken(gsc) ? gsc : null,
     bingVerification: bing && isSafeVerificationToken(bing) ? bing : null,
   }
 }

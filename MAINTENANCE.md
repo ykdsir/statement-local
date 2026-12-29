@@ -75,7 +75,7 @@ These are wired in `.github/workflows/deploy-pages.yml` from `${{ vars.* }}`. Se
 | `VITE_PRO_CHECKOUT_URL` | HTTPS checkout URL for the $9 Pro license. When unset, the modal uses the early-access issue CTA instead of a fake payment form. |
 | `VITE_GOATCOUNTER_CODE` | GoatCounter site code (cookieless). Loads `gc.zgo.at/count.js` and enables anonymous `trackEvent` structural events only (`pdf_parsed`, `csv_export`, `pro_modal_open`, `pro_interest_click`). Never send filenames, statement contents, or PII. |
 | `VITE_CF_BEACON_TOKEN` | Optional Cloudflare Web Analytics beacon token (alternative or complementary to GoatCounter). |
-| `VITE_GSC_VERIFICATION` | Google Search Console verification token. Injected as `<meta name="google-site-verification" content="…" />` into `index.html` and prerendered pages when set. |
+| `VITE_GSC_VERIFICATION` | Google Search Console verification token. Defaults to the public token for this GitHub Pages site (`zE2LG1yzop1HW6M3qrm9wFV4Q-SemKO-MINFm3jwe00`) so verification works out of the box; set the repo variable only to override. Injected as `<meta name="google-site-verification" content="…" />` into `index.html` and prerendered pages. |
 | `VITE_BING_VERIFICATION` | Bing Webmaster verification token. Injected as `<meta name="msvalidate.01" content="…" />` into `index.html` and prerendered pages when set. |
 
 When all analytics variables are unset, `trackEvent` is a no-op and no analytics scripts are loaded.
