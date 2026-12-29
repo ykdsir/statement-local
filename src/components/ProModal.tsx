@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { trackEvent } from '../config/analytics'
 import { hasCheckoutUrl, PRO_CHECKOUT_URL, PRO_OFFER_LABEL, PRO_PRICE_USD } from '../config/pricing'
 import { PREVIEW_LICENSE_KEY, isValidLicenseKey } from '../lib/license'
+import { PRO_WAITLIST_URL } from '../lib/diagnostic'
 
 interface ProModalProps {
   open: boolean
@@ -13,6 +15,10 @@ export function ProModal({ open, reason, onClose, onUnlock }: ProModalProps) {
   const [key, setKey] = useState('')
   const [error, setError] = useState<string | null>(null)
   const checkoutReady = hasCheckoutUrl()
+
+  useEffect(() => {
+    if (open) trackEvent('pro_modal_open')
+  }, [open])
 
   if (!open) return null
 
@@ -58,7 +64,22 @@ export function ProModal({ open, reason, onClose, onUnlock }: ProModalProps) {
               Keep using Free
             </button>
           </div>
-        ) : null}
+        ) : (
+          <div className="modal-actions">
+            <a
+              className="button"
+              href={PRO_WAITLIST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('pro_interest_click')}
+            >
+              Request ${PRO_PRICE_USD} Pro Early Access
+            </a>
+            <button type="button" className="button secondary" onClick={onClose}>
+              Keep using Free
+            </button>
+          </div>
+        )}
         <form onSubmit={handleSubmit}>
           <label htmlFor="license-key">License key</label>
           <input
@@ -70,11 +91,6 @@ export function ProModal({ open, reason, onClose, onUnlock }: ProModalProps) {
           />
           {error ? <p className="form-error">{error}</p> : null}
           <div className="modal-actions">
-            {!checkoutReady ? (
-              <button type="button" className="button secondary" onClick={onClose}>
-                Keep using Free
-              </button>
-            ) : null}
             <button type="submit" className="button">
               Unlock Pro
             </button>

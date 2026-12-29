@@ -8,6 +8,9 @@ export const LAYOUT_ISSUE_URL =
 export const FEATURE_REQUEST_URL =
   'https://github.com/ykdsir/statement-local/issues/new?template=feature-request.yml'
 
+export const PRO_WAITLIST_URL =
+  'https://github.com/ykdsir/statement-local/issues/new?template=pro-waitlist.yml'
+
 export interface DiagnosticInput {
   result: ParseResult
   reconciliation?: Pick<ReconcileResult, 'matchedCount' | 'checkedCount' | 'rows'>

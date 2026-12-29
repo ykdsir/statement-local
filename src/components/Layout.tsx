@@ -22,6 +22,11 @@ export function Layout() {
       <footer className="site-footer">
         <SupportedDirectory compact />
         <p>Statement Local converts bank statement PDFs in your browser. Files never leave this device.</p>
+        <p className="footer-disclaimer">
+          Statement Local performs browser-only file formatting and does not provide tax, legal, or
+          accounting advice. Always verify exported figures against your original bank statement before
+          importing.
+        </p>
         <p className="footer-feedback">
           <a href={LAYOUT_ISSUE_URL} target="_blank" rel="noopener noreferrer">
             Report a layout issue

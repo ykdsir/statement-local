@@ -1,0 +1,44 @@
+name: Pro Early Access / $9 One-Time License Request
+description: Tell us which banks or formats you need batch merge or Excel export for
+title: "[Pro] Early access / $9 license"
+labels: ["pro", "waitlist"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest in Statement Local Pro ($9 one-time).
+
+        This form only asks which **banks or export formats** you need for batch merge / Excel export.
+        Your reply helps us prioritize and notify genuine buyers — there is no payment form here.
+
+        **Never share account numbers, statement PDFs, transaction lists, or other financial data.**
+
+  - type: textarea
+    id: banks-formats
+    attributes:
+      label: Which banks / formats do you need batch merge or Excel export for?
+      description: >
+        List bank names and/or target formats only (for example, “Chase + Bank of America → Excel”
+        or “Amex credit card → merged CSV”). Do not paste account numbers or statement contents.
+      placeholder: Chase checking, Capital One credit card → Excel batch merge
+    validations:
+      required: true
+
+  - type: input
+    id: contact
+    attributes:
+      label: Preferred contact (optional)
+      description: >
+        GitHub username is enough if you prefer. Optional email only if you want a checkout link
+        sent outside GitHub. Do not include any financial account identifiers.
+      placeholder: @your-github or you@example.com
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? (optional)
+      description: Non-sensitive product notes only. Never attach or paste real bank statements.
+    validations:
+      required: false
